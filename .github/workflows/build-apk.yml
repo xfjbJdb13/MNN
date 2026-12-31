@@ -8,10 +8,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
-      - name: Free disk space and add swap
+      - name: Free disk space
+        continue-on-error: true
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk/* /usr/local/lib/android/sdk/system-images
-          sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/share/swift /usr/local/.ghcup
+          sudo rm -rf "$ANDROID_SDK_ROOT/system-images" "$ANDROID_SDK_ROOT/emulator" "$ANDROID_SDK_ROOT/ndk"/*
+          sudo apt-get clean
+          df -h
+
+      - name: Add 4G swap (optional)
+        continue-on-error: true
+        run: |
+          sudo rm -f /swapfile
+          sudo fallocate -l 4G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=4096 status=none
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile || sudo rm -f /swapfile
+          free -h
 
       - uses: actions/checkout@v4
 
